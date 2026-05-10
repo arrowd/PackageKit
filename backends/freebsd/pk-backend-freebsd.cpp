@@ -882,9 +882,7 @@ pk_backend_install_update_packages_thread (PkBackendJob *job, GVariant *params, 
         return;
     }
 
-    // TODO: https://github.com/freebsd/pkg/issues/2137
-    // libpkg ignores PKG_FLAG_DRY_RUN for the install/upgrade jobs
-    // we have to iterate over jobs to report results to PackageKit
+    // we have to iterate over the job to report results to PackageKit
     if (pk_bitfield_contain (transaction_flags, PK_TRANSACTION_FLAG_ENUM_SIMULATE)) {
         for (auto it = jobs.begin(); it != jobs.end(); ++it) {
             PackageView pkgView = it.newPkgView();
@@ -1144,7 +1142,7 @@ pk_backend_remove_packages_thread (PkBackendJob *job, GVariant *params, gpointer
 
     Jobs jobs(PKG_JOBS_DEINSTALL, pkgDb.handle(), "remove_packages");
 
-    if (allow_deps) // TODO: https://github.com/freebsd/pkg/issues/2124
+    if (allow_deps)
         jobs << PKG_FLAG_RECURSIVE;
     if (pk_bitfield_contain (transaction_flags, PK_TRANSACTION_FLAG_ENUM_SIMULATE))
         jobs << PKG_FLAG_DRY_RUN;
@@ -1176,9 +1174,7 @@ pk_backend_remove_packages_thread (PkBackendJob *job, GVariant *params, gpointer
     if (jc.cancelIfRequested())
         return;
 
-    // TODO: https://github.com/freebsd/pkg/issues/2137
-    // libpkg ignores PKG_FLAG_DRY_RUN for the remove job
-    // we have to iterate over jobs to report results to PackageKit
+    // we have to iterate over the job to report results to PackageKit
     // ONLY_DOWNLOAD is a no-op for remove (nothing to download), report-only
     if (pk_bitfield_contain (transaction_flags, PK_TRANSACTION_FLAG_ENUM_SIMULATE) ||
         pk_bitfield_contain (transaction_flags, PK_TRANSACTION_FLAG_ENUM_ONLY_DOWNLOAD)) {
@@ -1292,8 +1288,6 @@ static void
 pk_backend_download_packages_thread (PkBackendJob *job, GVariant *params, gpointer user_data)
 {
     PKJobCanceller jc (job);
-
-    // GOS-394: Check the cache first
 
     if (!pk_backend_is_online (reinterpret_cast<PkBackend*>(pk_backend_job_get_backend (job)))) {
         pk_backend_job_error_code (job, PK_ERROR_ENUM_NO_NETWORK, "Cannot download packages when offline");
